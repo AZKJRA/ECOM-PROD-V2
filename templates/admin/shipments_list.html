@@ -1,0 +1,89 @@
+{% extends "layouts/admin_base.html" %}
+{% load money %}
+
+{% block page_title %}Colis en expéditions{% endblock %}
+{% block page_subtitle %}Ajout, modification, reçu/non, annulation, suppression{% endblock %}
+
+{% block content %}
+<div class="card-soft p-3">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="fw-bold"><i class="bi bi-box2-heart"></i> Expéditions</div>
+    <a class="btn btn-success" href="{% url 'shipment_create' %}"><i class="bi bi-plus-circle"></i> Ajouter un colis</a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th style="text-align: center; font-weight: bold; background-color: midnightblue; color: white; border-right: .4px solid white; min-width: 210px;">Vendeur</th>
+          <th style="text-align: center; font-weight: bold; background-color: midnightblue; color: white; border-right: .4px solid white; min-width: 210px;">Image_produit</th>
+          <th style="text-align: center; font-weight: bold; background-color: midnightblue; color: white; border-right: .4px solid white; min-width: 210px;">Nom_produit</th>
+          <th style="text-align: center; font-weight: bold; background-color: midnightblue; color: white; border-right: .4px solid white; min-width: 210px;">Date_ajout_expedition</th>
+          <th style="text-align: center; font-weight: bold; background-color: midnightblue; color: white; border-right: .4px solid white; min-width: 210px;">Prix_unitaire</th>
+          <th style="text-align: center; font-weight: bold; background-color: midnightblue; color: white; border-right: .4px solid white; min-width: 210px;">Poids_du_colis</th>
+          <th style="text-align: center; font-weight: bold; background-color: midnightblue; color: white; border-right: .4px solid white; min-width: 210px;">Prix_par_kg</th>
+          <th style="text-align: center; font-weight: bold; background-color: midnightblue; color: white; border-right: .4px solid white; min-width: 210px;">Prix_transport</th>
+          <th style="text-align: center; font-weight: bold; background-color: midnightblue; color: white; border-right: .4px solid white; min-width: 210px;">Expedition_status</th>
+          <th style="text-align: center; font-weight: bold; background-color: midnightblue; color: white; border-right: .4px solid white; min-width: 210px;">Admin</th>
+          <th style="text-align: center; font-weight: bold; background-color: midnightblue; color: white; border-right: .4px solid white; min-width: 210px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in shipments %}
+        <tr>
+          <td style="text-align: center; font-weight: 600; background-color: orange; color: black; border-right: .4px solid white; text-transform: uppercase;">{{ s.vendor_name }}</td>
+          <td style="width:320px; align-items: center; justify-content: center; display: flex; border-right: .4px solid white;">
+            <div class="d-flex gap-2">
+              <div class="ratio ratio-1x1 bg-light rounded-3 overflow-hidden" style="width:60px;">
+                {% if s.parcel_image %}<img src="{{ s.parcel_image.url }}" class="w-100 h-100 object-fit-cover">{% endif %}
+              </div>
+            </div>
+          </td>
+          <td style="text-align: center; font-weight: 600; background-color: aliceblue; color: midnightblue; border-right: .4px solid white;">{{ s.parcel_name}}</td>
+          <td style="text-align: center; font-weight: 600; background-color: whitesmoke; color: midnightblue; border-right: .4px solid white;">{{ s.created_at|date:"d/m/Y H:i" }}</td>
+          <td style="text-align: center; font-weight: 600; background-color: gold; color: midnightblue; border-right: .4px solid white;">{{s.unit_price|fcfa}}</td>
+          <td style="text-align: center; font-weight: 600; background-color: greenyellow; color: midnightblue; border-right: .4px solid white;">{{ s.weight_kg }} kg</td>
+          <td style="text-align: center; font-weight: 600; background-color: lightblue; color: midnightblue; border-right: .4px solid white;">{{ s.transport_per_kg|fcfa }}</td>
+          <td style="text-align: center; font-weight: 600; background-color: yellow; color: midnightblue; border-right: .4px solid white;">{{ s.total_to_pay|fcfa }}</td>
+
+          <td style="text-align: center; font-weight: 600; background-color: whitesmoke; color: midnightblue; border-right: .4px solid white;">
+            {% if s.cancelled %}
+              <span class="pill pill-cancelled">Annulé</span>
+            {% else %}
+              <span class="pill {% if s.is_received %}pill-yes{% else %}pill-no{% endif %}">
+                Reçu: {% if s.is_received %}Oui{% else %}Non{% endif %}
+              </span>
+            {% endif %}
+          </td>
+
+          <td class="text-muted small"  style="text-align: center; font-weight: bold; font-size: 23px;background-color: oldlace; color: darkblue; border-right: .4px solid white; text-transform: uppercase; font-size: 22px;">
+            <div style="color: darkblue;">{{ s.created_by|default:"-" }}</div>
+          </td>
+
+          <td class="text-end" style="min-width:320px;">
+            <a class="btn btn-sm btn-warning" href="{% url 'shipment_update' s.id %}">
+              <i class="bi bi-pencil"></i> Modifier
+            </a>
+
+            {% if not s.cancelled %}
+              <a class="btn btn-sm btn-info" href="{% url 'shipment_toggle_received' s.id %}">
+                <i class="bi bi-arrow-repeat"></i> Reçu/Non
+              </a>
+              <a class="btn btn-sm btn-danger" href="{% url 'shipment_cancel' s.id %}">
+                <i class="bi bi-x-circle"></i> Annuler
+              </a>
+            {% endif %}
+
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'shipment_delete' s.id %}">
+              <i class="bi bi-trash"></i> Supprimer
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-muted">Aucun colis.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion - Ecom prod</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root{ --navy:#0b1b3b; --navy2:#0f2a57; --soft:#f4f7ff; }
+    body{
+      background: radial-gradient(circle at top, #ffffff, var(--soft));
+      min-height: 100vh;
+      display:flex;
+      align-items:center;
+    }
+    .card-soft{
+      border-radius: 20px;
+      box-shadow: 0 22px 50px rgba(0,0,0,.10);
+      border: 1px solid rgba(10,20,60,.08);
+    }
+    .btn-navy{ background: var(--navy); color:white; }
+    .btn-navy:hover{ background: var(--navy2); color:white; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-7 col-lg-5">
+      <div class="card card-soft p-4">
+        <div class="text-center mb-3">
+          <div class="h4 fw-bold" style="color:#0b1b3b;">Ecom prod</div>
+          <div class="text-muted">Connexion Administrateur</div>
+        </div>
+
+        {% if form.errors %}
+          <div class="alert alert-danger">Identifiants incorrects. Réessaie.</div>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Nom d'utilisateur</label>
+            <input type="text" name="username" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Mot de passe</label>
+            <input type="password" name="password" class="form-control" required>
+          </div>
+
+          <button class="btn btn-navy w-100 py-2 fw-bold">Se connecter</button>
+        </form>
+
+        <div class="mt-3 text-center">
+          <a href="{% url 'product_list' %}" class="text-decoration-none">← Retour au site</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

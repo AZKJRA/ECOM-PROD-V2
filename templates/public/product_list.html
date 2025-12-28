@@ -1,0 +1,78 @@
+{% extends "layouts/public_base.html" %}
+{% load money %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-lg-3">
+    <div class="card card-soft p-3">
+      <div class="fw-bold mb-2"><i class="bi bi-funnel"></i> Filtres</div>
+
+      <form method="get" class="d-grid gap-2">
+        <input class="form-control" type="text" name="q" value="{{ request.GET.q }}" placeholder="Rechercher un produit...">
+
+        <div class="row g-2">
+          <div class="col-6">
+            <label class="form-label small text-muted">Prix min</label>
+            <input class="form-control" type="number" name="min_price" value="{{ request.GET.min_price }}">
+          </div>
+          <div class="col-6">
+            <label class="form-label small text-muted">Prix max</label>
+            <input class="form-control" type="number" name="max_price" value="{{ request.GET.max_price }}">
+          </div>
+        </div>
+
+        <div class="row g-2">
+          <div class="col-6">
+            <label class="form-label small text-muted">Après</label>
+            <input class="form-control" type="date" name="created_after" value="{{ request.GET.created_after }}">
+          </div>
+          <div class="col-6">
+            <label class="form-label small text-muted">Avant</label>
+            <input class="form-control" type="date" name="created_before" value="{{ request.GET.created_before }}">
+          </div>
+        </div>
+
+        <button class="btn btn-navy"><i class="bi bi-search"></i> Filtrer</button>
+        <a class="btn btn-outline-secondary" href="{% url 'product_list' %}"><i class="bi bi-x-circle"></i> Réinitialiser</a>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-9">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <div class="fw-bold"><i class="bi bi-grid"></i> Produits disponibles</div>
+      <div class="text-muted small">{{ products.count }} produit(s)</div>
+    </div>
+
+    <div class="row g-3">
+      {% for p in products %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card card-soft p-3 h-100">
+            <div class="ratio ratio-4x3 bg-light rounded-3 overflow-hidden">
+              {% if p.image %}
+                <img src="{{ p.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ p.name }}">
+              {% else %}
+                <div class="d-flex align-items-center justify-content-center text-muted">
+                  <i class="bi bi-image" style="font-size:42px;"></i>
+                </div>
+              {% endif %}
+            </div>
+            <div class="mt-3">
+              <div class="fw-bold">{{ p.name }}</div>
+              <div class="text-muted small">Stock: {{ p.stock_qty }}</div>
+              <div class="mt-2 fw-bold" style="color:#0b1b3b;">{{ p.price|fcfa }}</div>
+              <a class="btn btn-navy w-100 mt-2" href="{% url 'product_detail' p.id %}">
+                <i class="bi bi-eye"></i> Voir détails
+              </a>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12">
+          <div class="alert alert-warning card-soft">Aucun produit trouvé.</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

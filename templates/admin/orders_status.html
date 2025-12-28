@@ -1,0 +1,68 @@
+{% extends "layouts/admin_base.html" %}
+{% load money %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}Vue filtrée automatiquement{% endblock %}
+
+{% block content %}
+<div class="card-soft p-3">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="fw-bold"><i class="bi bi-filter-circle"></i> {{ title }}</div>
+    <a class="btn btn-outline-dark" href="{% url 'orders_all' %}"><i class="bi bi-list"></i> Toutes</a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; min-width: 250px; text-align: center;">Produit</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; min-width: 250px; text-align: center;">Client</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; min-width: 250px; text-align: center;">Dates</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; min-width: 250px; text-align: center;">Statut</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; min-width: 250px; text-align: center;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td class="fw-bold"  style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">
+            {{ o.product.name }} <div class="text-muted small">{{ o.total_price|fcfa }}</div>
+          </td>
+          <td style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">
+            <div class="fw-bold">{{ o.customer_name }}</div>
+            <div class="text-muted small">{{ o.customer_phone }}</div>
+          </td>
+          <td class="text-muted small" style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">
+            Command_date: {{ o.created_at|date:"d/m/Y H:i" }}<br>
+            {% if o.confirmed_at %}Confirm_date: {{ o.confirmed_at|date:"d/m/Y H:i" }}{% endif %}
+          </td>
+          <td style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">
+            {% if o.status == "PENDING" %}<span class="pill pill-pending">En attente</span>{% endif %}
+            {% if o.status == "CONFIRMED" %}<span class="pill pill-confirmed">Confirmée</span>{% endif %}
+            {% if o.status == "CANCELLED" %}<span class="pill pill-cancelled">Annulée</span>{% endif %}
+            <div class="mt-2">
+              <span class="pill {% if o.is_validated %}pill-yes{% else %}pill-no{% endif %}">Validé: {% if o.is_validated %}Oui{% else %}Non{% endif %}</span>
+              <span class="pill {% if o.is_delivered %}pill-yes{% else %}pill-no{% endif %}">Livré: {% if o.is_delivered %}Oui{% else %}Non{% endif %}</span>
+            </div>
+          </td>
+          <td class="text-end" style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">
+            {% if o.status == "PENDING" %}
+              <a class="btn btn-sm btn-success" href="{% url 'order_confirm' o.id %}">Confirmer</a>
+              <a class="btn btn-sm btn-danger" href="{% url 'order_cancel' o.id %}">Annuler</a>
+            {% elif o.status == "CONFIRMED" %}
+              <a class="btn btn-sm btn-danger" href="{% url 'order_cancel' o.id %}">Annuler</a>
+              <a class="btn btn-sm btn-primary" href="{% url 'order_validate' o.id %}">Valider</a>
+              <a class="btn btn-sm btn-info" href="{% url 'order_deliver' o.id %}">Livré</a>
+            {% else %}
+              <span class="text-muted">-</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-muted">Aucune commande.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

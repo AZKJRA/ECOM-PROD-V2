@@ -1,0 +1,32 @@
+{% extends "layouts/admin_base.html" %}
+
+{% block page_title %}Confirmations{% endblock %}
+{% block page_subtitle %}Total confirmations, validations, commandes en attente{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-md-4">
+    <div class="card-soft p-4">
+      <div class="text-muted small">Total confirmations</div>
+      <div class="h2 fw-bold text-success">{{ total_confirmations }}</div>
+      <a class="btn btn-success w-100" href="{% url 'orders_by_status' 'confirmed' %}"><i class="bi bi-check2-circle"></i> Voir</a>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="card-soft p-4">
+      <div class="text-muted small">Total validations</div>
+      <div class="h2 fw-bold text-primary">{{ total_validations }}</div>
+      <a class="btn btn-primary w-100" href="{% url 'orders_by_status' 'validated' %}"><i class="bi bi-patch-check"></i> Voir</a>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="card-soft p-4">
+      <div class="text-muted small">Commandes en attente</div>
+      <div class="h2 fw-bold text-warning">{{ total_pending }}</div>
+      <a class="btn btn-warning w-100" href="{% url 'orders_by_status' 'pending' %}"><i class="bi bi-hourglass-split"></i> Voir</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

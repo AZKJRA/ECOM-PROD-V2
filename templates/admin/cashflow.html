@@ -1,0 +1,114 @@
+{% extends "layouts/admin_base.html" %}
+{% load money %}
+
+{% block page_title %}Cashflow{% endblock %}
+{% block page_subtitle %}Caisse = Total validées - Total dépenses{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-md-4">
+    <div class="card-soft p-3">
+      <div class="text-muted small">Prix total caisse</div>
+      <div class="h4 fw-bold">{{ cashflow|fcfa }}</div>
+      <div class="text-muted small">Somme validées - dépenses</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="card-soft p-3">
+      <div class="text-muted small">Total commandes validées</div>
+      <div class="h4 fw-bold text-success">{{ total_validated_amount|fcfa }}</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="card-soft p-3">
+      <div class="text-muted small">Total dépenses</div>
+      <div class="h4 fw-bold text-danger">{{ total_expenses_amount|fcfa }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12 col-xl-5">
+    <div class="card-soft p-3">
+      <div class="fw-bold mb-2"><i class="bi bi-journal-minus"></i> Liste des dépenses</div>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Description</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Montant</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Référence</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Admin</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in expenses %}
+            <tr>
+              <td class="fw-bold" style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{ e.description }}</td>
+              <td class="text-danger fw-bold" style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{ e.amount|fcfa }}</td>
+              <td class="text-muted small" style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{ e.reference_name }}</td>
+              <td class="text-muted small" style="background-color: whitesmoke; color: black; text-align: center; border-right: .4px solid black; font-size: 23px; font-weight: bold;">{{ e.created_by|default:"-" }}</td>
+              <td class="text-muted small" style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{ e.expense_date|date:"d/m/Y" }} {{ e.created_at|date:"H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-muted">Aucune dépense.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <a class="btn btn-success w-100" href="{% url 'expense_create' %}"><i class="bi bi-plus-circle"></i> Ajouter une dépense</a>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-7">
+    <div class="card-soft p-3">
+      <div class="fw-bold mb-2"><i class="bi bi-receipt"></i> Commandes validées</div>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Produit</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Nom_produit</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Prix_produit</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Quantite</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Total</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Commande_date</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Confirmation_date</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">CallCenter</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Nom_client</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Numero_client</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Validation</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in validated_orders %}
+            <tr>
+              <td class="fw-bold">
+                <div class="d-flex gap-2">
+                  <div class="ratio ratio-1x1 bg-light rounded-3 overflow-hidden" style="width:52px;">
+                    {% if o.product.image %}<img src="{{ o.product.image.url }}" class="w-100 h-100 object-fit-cover">{% endif %}
+                  </div>
+                </div>
+              </td>
+              <td  style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{o.product.name}}</td>
+              <td style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{o.unit_price|fcfa}}</td>
+              <td style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{o.qty}}</td>
+              <td class="fw-bold text-success" style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{ o.total_price|fcfa }}</td>
+              <td style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{ o.created_at|date:"d/m/Y H:i" }}</td>
+              <td style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{ o.confirmed_at|date:"d/m/Y H:i" }}</td>
+              <td class="text-muted small" style="background-color: lightyellow; color: black; text-align: center; border-right: .4px solid black; font-size: 23px; font-weight: 900;">{{ o.confirmed_by|default:"-" }}</td>
+              <td class="text-muted small" style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{ o.customer_name }}</td>
+              <td style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{ o.customer_phone }}</td>
+              <td style="background-color: whitesmoke; color: black; text-align: center; border-right: .4px solid black;"><span class="pill pill-yes">Validé</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-muted">Aucune commande validée.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

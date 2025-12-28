@@ -1,0 +1,55 @@
+{% extends "layouts/admin_base.html" %}
+{% load money %}
+
+{% block page_title %}Charges (Dépenses){% endblock %}
+{% block page_subtitle %}Description, montant, admin, référence, date, modifier/supprimer{% endblock %}
+
+{% block content %}
+<div class="card-soft p-3">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="fw-bold"><i class="bi bi-journal-minus"></i> Dépenses</div>
+    <div class="d-flex gap-2 align-items-center">
+      <div class="fw-bold text-danger">Total: {{ total|fcfa }}</div>
+      <a class="btn btn-success" href="{% url 'expense_create' %}">
+        <i class="bi bi-plus-circle"></i> Ajouter
+      </a>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Description</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Montant</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Référence</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Admin</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Date</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 220px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in expenses %}
+        <tr>
+          <td class="fw-bold" style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{ e.description }}</td>
+          <td class="fw-bold text-danger" style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{ e.amount|fcfa }}</td>
+          <td class="text-muted" style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{ e.reference_name }}</td>
+          <td class="text-muted" style="background-color: whitesmoke; color: black; text-align: center; border-right: .4px solid black; font-size: 23px; font-weight: bold;">{{ e.created_by|default:"-" }}</td>
+          <td class="text-muted small" style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">{{ e.expense_date|date:"d/m/Y" }} • {{ e.created_at|date:"H:i" }}</td>
+          <td class="text-end" style="background-color: blanchedalmond; color: black; text-align: center; border-right: .4px solid black;">
+            <a class="btn btn-sm btn-warning" href="{% url 'expense_update' e.id %}">
+              <i class="bi bi-pencil"></i> Modifier
+            </a>
+            <a class="btn btn-sm btn-danger" href="{% url 'expense_delete' e.id %}">
+              <i class="bi bi-trash"></i> Supprimer
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-muted">Aucune dépense.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

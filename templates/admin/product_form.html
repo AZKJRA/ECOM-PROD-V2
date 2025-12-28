@@ -1,0 +1,41 @@
+{% extends "layouts/admin_base.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}Formulaire produit (design simple et stylé){% endblock %}
+
+{% block content %}
+<div class="card-soft p-4">
+  <form method="post" enctype="multipart/form-data" class="row g-3">
+    {% csrf_token %}
+    <div class="col-12 col-md-6">
+      <label class="form-label fw-bold">Nom</label>
+      {{ form.name }}
+    </div>
+    <div class="col-12 col-md-3">
+      <label class="form-label fw-bold">Prix (FCFA)</label>
+      {{ form.price }}
+    </div>
+    <div class="col-12 col-md-3">
+      <label class="form-label fw-bold">Stock</label>
+      {{ form.stock_qty }}
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-bold">Description</label>
+      {{ form.description }}
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-bold">Image</label>
+      {{ form.image }}
+    </div>
+    <div class="col-12 d-flex gap-2">
+      <button class="btn btn-success"><i class="bi bi-check2-circle"></i> Enregistrer</button>
+      <a class="btn btn-secondary" href="javascript:history.back()"><i class="bi bi-arrow-left"></i> Retour</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  // bootstrap look
+  document.querySelectorAll("input, textarea, select").forEach(el=>el.classList.add("form-control"));
+</script>
+{% endblock %}

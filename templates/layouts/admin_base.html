@@ -1,0 +1,163 @@
+{% load money %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ecom prod - Admin</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root{
+      --navy:#0b1b3b;
+      --navy2:#0f2a57;
+      --soft:#f4f7ff;
+      --card:#ffffff;
+    }
+    body{ background: var(--soft); }
+    .sidebar{
+      background: linear-gradient(180deg, var(--navy), var(--navy2));
+      min-height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+    .sidebar a{
+      color: rgba(255,255,255,.85);
+      text-decoration:none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .sidebar a:hover{ background: rgba(255,255,255,.10); color:#fff; }
+    .sidebar .active{ background: rgba(255,255,255,.18); color:#fff; }
+
+    .card-soft{
+      background: var(--card);
+      border: 1px solid rgba(10,20,60,.08);
+      box-shadow: 0 12px 28px rgba(0,0,0,.06);
+      border-radius: 18px;
+    }
+    .pill{ border-radius: 999px; padding: 6px 10px; font-weight: 600; font-size: 12px; }
+    .pill-pending{ background:#fff3cd; color:#7a5b00; }
+    .pill-confirmed{ background:#d1e7dd; color:#0f5132; }
+    .pill-cancelled{ background:#f8d7da; color:#842029; }
+    .pill-yes{ background:#d1e7dd; color:#0f5132; }
+    .pill-no{ background:#e2e3e5; color:#41464b; }
+  </style>
+</head>
+
+<body>
+<div class="container-fluid">
+  <div class="row">
+
+    <!-- SIDEBAR -->
+    <aside class="col-12 col-md-3 col-lg-2 sidebar p-3">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="fw-bold text-white">
+          <i class="bi bi-grid-1x2-fill"></i> Ecom prod
+        </div>
+        <div class="d-md-none">
+          <button class="btn btn-sm btn-outline-light" data-bs-toggle="collapse" data-bs-target="#menu">
+            <i class="bi bi-list"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="menu">
+        <div class="text-white-50 small mb-2">MENU</div>
+
+        <div class="d-grid gap-2">
+          <a href="{% url 'admin_dashboard' %}" class="{% if request.path == '/admin/dashboard/' %}active{% endif %}">
+            <i class="bi bi-speedometer2"></i> Tableau de bord
+          </a>
+
+          <a href="{% url 'products_admin_list' %}">
+            <i class="bi bi-box-seam"></i> Produits (Admin)
+          </a>
+
+          <a href="{% url 'orders_all' %}">
+            <i class="bi bi-receipt"></i> Toutes les commandes
+          </a>
+
+          <a href="{% url 'orders_by_status' 'delivered' %}">
+            <i class="bi bi-truck"></i> Commandes livrées
+          </a>
+
+          <a href="{% url 'shipments_list' %}">
+            <i class="bi bi-box2-heart"></i> Expéditions (Colis)
+          </a>
+
+          <a href="{% url 'cashflow' %}">
+            <i class="bi bi-cash-coin"></i> Cashflow
+          </a>
+
+          <a href="{% url 'confirmations' %}">
+            <i class="bi bi-check2-square"></i> Confirmations
+          </a>
+
+          <a href="{% url 'analytics' %}">
+            <i class="bi bi-graph-up"></i> Analytique
+          </a>
+
+          <a href="{% url 'expenses_list' %}">
+            <i class="bi bi-journal-minus"></i> Charges (Dépenses)
+          </a>
+        </div>
+
+        <hr class="border-white/25 my-3">
+
+        <div class="text-white-50 small mb-2">COMPTE</div>
+        <div class="d-grid gap-2">
+          <div class="text-white-50 small">
+            <i class="bi bi-person-circle"></i> {{ request.user.username }}
+          </div>
+          <a href="{% url 'logout' %}">
+            <i class="bi bi-box-arrow-right"></i> Déconnexion
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="col-12 col-md-9 col-lg-10 p-3 p-md-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <div class="h5 fw-bold mb-0">{% block page_title %}Espace Admin{% endblock %}</div>
+          <div class="text-muted small">{% block page_subtitle %}Gestion et statistiques Ecom prod{% endblock %}</div>
+        </div>
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-primary btn-sm" href="{% url 'product_list' %}">
+            <i class="bi bi-globe"></i> Voir le site
+          </a>
+          <a class="btn btn-dark btn-sm" href="javascript:history.back()">
+            <i class="bi bi-arrow-left"></i> Retour
+          </a>
+        </div>
+      </div>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} card-soft">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      {% block content %}{% endblock %}
+
+      <footer class="mt-5 py-4 text-muted">
+        <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+          <div class="fw-bold"><i class="bi bi-bag-check"></i> Ecom prod</div>
+          <div><i class="bi bi-telephone"></i> +223 70 00 00 00 • <i class="bi bi-envelope"></i> contact@ecomprod.ml • <i class="bi bi-code-slash"></i> your-site.com</div>
+        </div>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

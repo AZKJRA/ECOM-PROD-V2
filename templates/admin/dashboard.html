@@ -1,0 +1,117 @@
+{% extends "layouts/admin_base.html" %}
+{% load money %}
+
+{% block page_title %}Tableau de bord{% endblock %}
+{% block page_subtitle %}Vue globale : cashflow, commandes, expéditions, produits{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="card-soft p-3">
+      <div class="text-muted small">Cashflow</div>
+      <div class="h4 fw-bold">{{ cashflow|fcfa }}</div>
+      <div class="text-muted small">Validées - Dépenses</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="card-soft p-3">
+      <div class="text-muted small">Encaissement (validées)</div>
+      <div class="h4 fw-bold text-success">{{ total_confirmed_and_validated_amount|fcfa }}</div>
+      <div class="text-muted small">Total commandes validées</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="card-soft p-3">
+      <div class="text-muted small">Charges (dépenses)</div>
+      <div class="h4 fw-bold text-danger">{{ total_expenses_amount|fcfa }}</div>
+      <div class="text-muted small">Total dépenses</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="card-soft p-3">
+      <div class="text-muted small">Produits</div>
+      <div class="h4 fw-bold">{{ total_products }}</div>
+      <div class="text-muted small">Catalogue actif</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12 col-xl-8">
+    <div class="card-soft p-3">
+      <div class="fw-bold mb-2"><i class="bi bi-receipt"></i> Résumé commandes</div>
+      <div class="row g-2">
+        <div class="col-6 col-md-4">
+          <div class="card border-0 bg-warning-subtle p-3 rounded-4">
+            <div class="fw-bold">En attente</div>
+            <div class="h4 mb-0">{{ pending_orders }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4">
+          <div class="card border-0 bg-success-subtle p-3 rounded-4">
+            <div class="fw-bold">Confirmées</div>
+            <div class="h4 mb-0">{{ confirmed_orders }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4">
+          <div class="card border-0 bg-primary-subtle p-3 rounded-4">
+            <div class="fw-bold">Validées</div>
+            <div class="h4 mb-0">{{ validated_orders }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4">
+          <div class="card border-0 bg-info-subtle p-3 rounded-4">
+            <div class="fw-bold">Livrées</div>
+            <div class="h4 mb-0">{{ delivered_orders }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4">
+          <div class="card border-0 bg-danger-subtle p-3 rounded-4">
+            <div class="fw-bold">Annulées</div>
+            <div class="h4 mb-0">{{ cancelled_orders }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4">
+          <div class="card border-0 bg-secondary-subtle p-3 rounded-4">
+            <div class="fw-bold">Total</div>
+            <div class="h4 mb-0">{{ total_orders }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3 d-flex gap-2 flex-wrap">
+        <a class="btn btn-primary" href="{% url 'orders_all' %}"><i class="bi bi-list-check"></i> Toutes les commandes</a>
+        <a class="btn btn-warning" href="{% url 'orders_by_status' 'pending' %}"><i class="bi bi-hourglass-split"></i> En attente</a>
+        <a class="btn btn-success" href="{% url 'orders_by_status' 'confirmed' %}"><i class="bi bi-check2-circle"></i> Confirmées</a>
+        <a class="btn btn-dark" href="{% url 'cashflow' %}"><i class="bi bi-cash-coin"></i> Cashflow</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="card-soft p-3">
+      <div class="fw-bold mb-2"><i class="bi bi-box2-heart"></i> Expéditions</div>
+      <div class="d-grid gap-2">
+        <div class="card border-0 bg-secondary-subtle p-3 rounded-4">
+          <div class="text-muted small">Total colis</div>
+          <div class="h4 mb-0">{{ shipments_total }}</div>
+        </div>
+        <div class="card border-0 bg-success-subtle p-3 rounded-4">
+          <div class="text-muted small">Colis reçus</div>
+          <div class="h4 mb-0">{{ shipments_received }}</div>
+        </div>
+        <div class="card border-0 bg-danger-subtle p-3 rounded-4">
+          <div class="text-muted small">Colis annulés</div>
+          <div class="h4 mb-0">{{ shipments_cancelled }}</div>
+        </div>
+        <a class="btn btn-outline-primary" href="{% url 'shipments_list' %}">
+          <i class="bi bi-arrow-right"></i> Gérer les expéditions
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

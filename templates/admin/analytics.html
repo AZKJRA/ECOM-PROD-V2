@@ -1,0 +1,87 @@
+{% extends "layouts/admin_base.html" %}
+
+{% block page_title %}Analytique{% endblock %}
+{% block page_subtitle %}Diagrammes : encaissement, dépenses, commandes, expéditions (par mois/année){% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12">
+    <div class="card-soft p-3">
+      <div class="fw-bold mb-2"><i class="bi bi-bar-chart"></i> Encaissement (total commandes validées)</div>
+      <canvas id="encaissementChart" height="90"></canvas>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <div class="card-soft p-3">
+      <div class="fw-bold mb-2"><i class="bi bi-graph-down"></i> Dépenses</div>
+      <canvas id="depensesChart" height="120"></canvas>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <div class="card-soft p-3">
+      <div class="fw-bold mb-2"><i class="bi bi-receipt"></i> Commandes (total / en attente / annulées)</div>
+      <canvas id="commandesChart" height="120"></canvas>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card-soft p-3">
+      <div class="fw-bold mb-2"><i class="bi bi-box2-heart"></i> Expéditions (colis non annulés)</div>
+      <canvas id="expeditionsChart" height="90"></canvas>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const encLabels = {{ enc_labels|safe }};
+  const encVals = {{ enc_vals|safe }};
+
+  const depLabels = {{ dep_labels|safe }};
+  const depVals = {{ dep_vals|safe }};
+
+  const allLabels = {{ all_labels|safe }};
+  const allVals = {{ all_vals|safe }};
+  const pendLabels = {{ pend_labels|safe }};
+  const pendVals = {{ pend_vals|safe }};
+  const cancLabels = {{ canc_labels|safe }};
+  const cancVals = {{ canc_vals|safe }};
+
+  const expLabels = {{ exp_labels|safe }};
+  const expVals = {{ exp_vals|safe }};
+
+  new Chart(document.getElementById('encaissementChart'), {
+    type: 'bar',
+    data: { labels: encLabels, datasets: [{ label: 'Encaissement (FCFA)', data: encVals }] },
+    options: { responsive: true, plugins: { legend: { display: true } } }
+  });
+
+  new Chart(document.getElementById('depensesChart'), {
+    type: 'line',
+    data: { labels: depLabels, datasets: [{ label: 'Dépenses (FCFA)', data: depVals, tension: 0.25 }] },
+    options: { responsive: true }
+  });
+
+  // Pour commandes, on aligne sur allLabels (simple)
+  new Chart(document.getElementById('commandesChart'), {
+    type: 'bar',
+    data: {
+      labels: allLabels,
+      datasets: [
+        { label: 'Total commandes', data: allVals },
+        { label: 'En attente', data: pendVals },
+        { label: 'Annulées', data: cancVals }
+      ]
+    },
+    options: { responsive: true }
+  });
+
+  new Chart(document.getElementById('expeditionsChart'), {
+    type: 'bar',
+    data: { labels: expLabels, datasets: [{ label: 'Expéditions', data: expVals }] },
+    options: { responsive: true }
+  });
+</script>
+{% endblock %}
